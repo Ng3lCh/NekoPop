@@ -1,0 +1,19 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: local-root-change-me
+      MYSQL_DATABASE: nekopop
+      MYSQL_USER: nekopop_app
+      MYSQL_PASSWORD: local-db-change-me
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - nekopop_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL","mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+volumes:
+  nekopop_mysql:
