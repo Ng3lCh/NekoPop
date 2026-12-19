@@ -1,0 +1,5 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category,message in messages %}
+<div class="alert alert-{{ category }}" role="status"><span>{{ '✓' if category=='success' else '!' }}</span><div>{{ message }}</div><button type="button" class="alert-close" aria-label="Cerrar aviso">×</button></div>
+{% endfor %}
+{% endwith %}

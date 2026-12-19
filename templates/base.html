@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7050df">
+  <title>{% block title %}Panel{% endblock %} · NekoPop</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <script src="{{ url_for('static',filename='app.js') }}" defer></script>
+</head>
+<body class="{% if user %}app-body{% else %}public-body{% endif %}">
+{% macro glyph(name) -%}
+  <span class="glyph" aria-hidden="true">{{ {'home':'⌂','package':'▣','grid':'▦','truck':'⇄','users':'♙','plus':'+','arrow':'→','edit':'✎','trash':'⊘','refresh':'↻','search':'⌕','logout':'↪','clock':'◷'}.get(name,'✦') }}</span>
+{%- endmacro %}
+{% if user %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a href="{{ url_for('dashboard') }}" class="logo"><span class="logo-icon">✦</span><span>Neko<span class="logo-pop">Pop</span><small>ANIME STORE</small></span></a>
+    <p class="nav-label">GENERAL</p>
+    <nav aria-label="Navegación principal">
+      <a class="nav-item {% if request.endpoint=='dashboard' %}selected{% endif %}" href="{{ url_for('dashboard') }}">{{ glyph('home') }} Inicio</a>
+      <p class="nav-label">CATÁLOGOS</p>
+      {% for k,c in catalogs.items() if k!='usuarios' or user.rol=='admin' %}
+      <a class="nav-item {% if key==k %}selected{% endif %}" href="{{ url_for('listing',key=k) }}">{{ glyph(c.icon) }} {{ c.title }}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="mini-mascot"><span aria-hidden="true">✧</span> <strong>ネコ POP!</strong><span aria-hidden="true">✦</span></div>
+      <div class="profile"><div class="avatar">{{ user.nombre[0]|upper }}</div><div><strong>{{ user.nombre }}</strong><small>{{ 'Administrador' if user.rol=='admin' else 'Operador' }}</small></div></div>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="logout">{{ glyph('logout') }} Cerrar sesión</button></form>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb"><button id="menu-toggle" class="menu-toggle" type="button" aria-label="Mostrar menú" aria-expanded="false">☰</button><span>Panel de gestión</span><span class="crumb-sep">/</span><strong>{{ cfg.title if cfg is defined else 'Inicio' }}</strong></div>
+      <div class="session-pill" id="session-timer" data-remaining="{{ remaining }}" data-timeout="{{ timeout }}" data-status-url="{{ url_for('session_status') }}" data-login-url="{{ url_for('login',expired=1) }}" title="Se renueva al navegar; consultar el contador no prolonga la sesión.">
+        <span class="session-dot"></span><span>Sesión activa</span><strong id="seconds">{{ remaining }} s</strong><span class="session-track"><span id="session-progress"></span></span>
+      </div>
+    </header>
+    <section class="content">
+      {% include 'messages.html' %}
+      {% block content %}{% endblock %}
+      <footer class="footer">NekoPop <span>·</span> Gestión de inventario <span>·</span> Python + Flask + MySQL</footer>
+    </section>
+  </main>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+</body>
+</html>

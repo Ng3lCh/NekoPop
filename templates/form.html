@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if editing else 'Crear' }} {{ cfg.singular }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('listing',key=key) }}">← Volver a {{ cfg.title|lower }}</a>
+<div class="page-heading">
+  <div class="page-title"><span class="large-icon {{ cfg.color }}">{{ glyph(cfg.icon) }}</span><div><p class="eyebrow">{{ cfg.title|upper }}</p><h1>{{ 'Editar' if editing else 'Crear' }} {{ cfg.singular }}</h1><p>{{ 'Actualiza la información del registro.' if editing else 'Completa los datos para crear un registro.' }}</p></div></div>
+</div>
+<section class="panel form-panel">
+  <div class="panel-heading"><div><h2>Datos del registro</h2><p>Los campos marcados con * son obligatorios.</p></div></div>
+  {% if errors.general %}<div class="alert alert-danger" role="alert">{{ errors.general }}</div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+    {% for f in cfg.fields %}
+      {% set value=values.get(f.name,'') %}
+      {% set required=f.required and not (editing and f.kind=='password') %}
+      <div class="field {% if f.name=='descripcion' %}wide{% endif %}">
+        <label for="{{ f.name }}">{{ f.label }}{% if required %} <span class="required">*</span>{% endif %}</label>
+        {% if f.kind=='relation' or f.kind=='choice' %}
+          {% set choices=options.get(f.name,[]) if f.kind=='relation' else f.choices %}
+          <select id="{{ f.name }}" name="{{ f.name }}" {% if required %}required{% endif %}>
+            <option value="">Selecciona una opción</option>
+            {% for option in choices %}
+              {% set val=option.id if f.kind=='relation' else option[0] %}
+              {% set label=option.nombre if f.kind=='relation' else option[1] %}
+              <option value="{{ val }}" {% if value|string==val|string %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          {% if f.kind=='relation' and not choices %}<small class="field-hint">No hay opciones activas. Crea un registro en <a href="{{ url_for('editor',key=f.table) }}">{{ f.table }}</a>.</small>{% endif %}
+        {% elif f.name=='descripcion' %}
+          <textarea name="{{ f.name }}" id="{{ f.name }}" rows="3" maxlength="{{ f.length }}">{{ value }}</textarea>
+        {% elif f.kind=='password' %}
+          <div class="password-box"><input type="password" id="{{ f.name }}" name="{{ f.name }}" autocomplete="new-password" maxlength="128" minlength="10" {% if required %}required{% endif %}><button type="button" data-password-toggle="{{ f.name }}" aria-label="Mostrar contraseña">Ver</button></div>
+          <small class="field-hint">{{ 'Déjala vacía para mantener la contraseña actual.' if editing else 'Mínimo 10 caracteres.' }}</small>
+        {% else %}
+          <input id="{{ f.name }}" name="{{ f.name }}" type="{{ 'number' if f.kind in ['integer','decimal'] else ('email' if f.kind=='email' else 'text') }}" value="{{ value }}" {% if f.kind in ['integer','decimal'] %}min="0" max="{{ '99999999.99' if f.kind=='decimal' else '99999999' }}" step="{{ '0.01' if f.kind=='decimal' else '1' }}"{% else %}maxlength="{{ f.length }}"{% endif %} {% if required %}required{% endif %}>
+        {% endif %}
+        {% if errors.get(f.name) %}<small class="field-error" role="alert">{{ errors[f.name] }}</small>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+    <div class="form-actions"><a class="btn secondary" href="{{ url_for('listing',key=key) }}">Cancelar</a><button class="btn primary" type="submit">✓ {{ 'Guardar cambios' if editing else 'Crear registro' }}</button></div>
+  </form>
+</section>
+{% endblock %}

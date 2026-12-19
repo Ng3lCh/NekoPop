@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div class="page-title"><span class="large-icon {{ cfg.color }}">{{ glyph(cfg.icon) }}</span><div><p class="eyebrow">CATÁLOGOS / {{ cfg.title|upper }}</p><h1>{{ cfg.title }}</h1><p>{{ cfg.description }}</p></div></div>
+  <a class="btn primary" href="{{ url_for('editor',key=key) }}">+ Crear {{ cfg.singular }}</a>
+</div>
+<div class="catalog-summary"><div><span class="dot violet-dot"></span> Total <strong>{{ nums.total }}</strong></div><div><span class="dot green-dot"></span> Activos <strong>{{ nums.activos }}</strong></div><div><span class="dot gray-dot"></span> Inactivos <strong>{{ nums.total-nums.activos }}</strong></div></div>
+<section class="panel catalog-panel">
+  <form class="filters" method="get" action="{{ url_for('listing',key=key) }}">
+    <div class="search-field"><label for="q" class="sr-only">Buscar</label><span aria-hidden="true">⌕</span><input id="q" name="q" value="{{ q }}" placeholder="Buscar en {{ cfg.title|lower }}..." maxlength="120"></div>
+    <div><label for="estado" class="sr-only">Estado</label><select name="estado" id="estado"><option value="activos" {% if status=='activos' %}selected{% endif %}>Activos</option><option value="inactivos" {% if status=='inactivos' %}selected{% endif %}>Inactivos</option><option value="todos" {% if status=='todos' %}selected{% endif %}>Todos</option></select></div>
+    <button class="btn secondary" type="submit">Filtrar</button><a class="text-link clear-filter" href="{{ url_for('listing',key=key) }}">Limpiar</a>
+  </form>
+  <div class="table-wrap">
+    <table class="catalog-table"><thead><tr><th>ID</th>{% for col,label in cfg.columns %}<th>{{ label }}</th>{% endfor %}<th>Estado</th><th>Acciones</th></tr></thead><tbody>
+      {% for row in rows %}
+      <tr>
+        <td><span class="id-tag">#{{ row.id }}</span></td>
+        {% for col,label in cfg.columns %}
+        <td class="{% if col=='nombre' %}name-cell{% elif col in ['precio','stock'] %}num{% endif %}">
+          {% if col=='precio' %}${{ "{:,.2f}".format(row[col]) }}
+          {% elif col=='stock' %}<span class="badge {{ 'low' if row[col]<=5 else 'active' }}">{{ row[col] }}</span>
+          {% elif col=='rol' %}{{ 'Administrador' if row[col]=='admin' else 'Operador' }}
+          {% else %}{{ row[col] or '—' }}{% endif %}
+        </td>
+        {% endfor %}
+        <td><span class="badge {{ 'active' if row.lActivo else 'inactive' }}"><span class="badge-dot"></span>{{ 'Activo' if row.lActivo else 'Inactivo' }}</span></td>
+        <td><div class="actions">
+          {% if row.lActivo %}<a href="{{ url_for('editor',key=key,item_id=row.id) }}" class="icon-btn edit" title="Editar registro" aria-label="Editar {{ row.nombre }}">✎</a>{% endif %}
+          {% if key!='usuarios' or row.id!=user.id %}
+          <form method="post" action="{{ url_for('toggle',key=key,item_id=row.id) }}" data-confirm="{{ '¿Desactivar este registro? Los datos se conservarán.' if row.lActivo else '¿Reactivar este registro?' }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="icon-btn {{ 'remove' if row.lActivo else 'restore' }}" type="submit" title="{{ 'Desactivar' if row.lActivo else 'Reactivar' }}" aria-label="{{ 'Desactivar' if row.lActivo else 'Reactivar' }} {{ row.nombre }}">{{ '⊘' if row.lActivo else '↻' }}</button>
+          </form>{% endif %}
+        </div></td>
+      </tr>
+      {% else %}<tr><td colspan="{{ cfg.columns|length+3 }}" class="empty"><span class="empty-icon">✧</span><strong>No hay registros para mostrar</strong><p>Prueba otra búsqueda o filtro.</p><a href="{{ url_for('editor',key=key) }}" class="text-link">Crear {{ cfg.singular }} →</a></td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <div class="pagination"><span>{{ total }} registro{{ 's' if total!=1 else '' }} · Página {{ page }} de {{ pages }}</span><div>{% if page>1 %}<a class="btn secondary small-btn" href="{{ url_for('listing',key=key,q=q,estado=status,pagina=page-1) }}">← Anterior</a>{% endif %}{% if page<pages %}<a class="btn secondary small-btn" href="{{ url_for('listing',key=key,q=q,estado=status,pagina=page+1) }}">Siguiente →</a>{% endif %}</div></div>
+</section>
+<p class="catalog-note"><span>ⓘ</span> Desactivar realiza una eliminación lógica: se conserva el registro y cambia <code>lActivo</code> a 0.</p>
+{% endblock %}

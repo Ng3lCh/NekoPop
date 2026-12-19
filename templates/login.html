@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block public %}
+<div class="login-wrap">
+  <div class="login-art">
+    <a href="{{ url_for('login') }}" class="logo light"><span class="logo-icon">✦</span><span>Neko<span class="logo-pop">Pop</span><small>ANIME STORE</small></span></a>
+    <div class="login-copy"><p class="art-kicker">TU TIENDA, TU UNIVERSO</p><h1>¡Todo un<br>mundo <em>kawaii!</em></h1><p>Organiza tus colecciones y lleva el control de tu tienda de anime, en un mismo lugar.</p></div>
+    <div class="art-stage" aria-hidden="true">
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span><span class="art-spark spark-three">✦</span>
+      <div class="sticker sticker-manga">MANGA<br><span>マンガ</span></div>
+      <div class="sticker sticker-star">★</div>
+      <div class="cat"><div class="ear left"></div><div class="ear right"></div><div class="cat-face"><div class="face-eyes"><span></span><span></span></div><div class="cat-mouth">ω</div><span class="blush blush-left"></span><span class="blush blush-right"></span><span class="cat-star">✦</span></div><div class="cat-tag">NEKO!</div></div>
+      <span class="art-jp">コレクション</span>
+    </div>
+    <div class="art-foot">FIGURAS · MANGA · ACCESORIOS</div>
+  </div>
+  <main class="login-panel">
+    <div class="login-form">
+      <p class="eyebrow"><span>✦</span> ACCESO AL SISTEMA</p>
+      <h2>¡Hola de nuevo!</h2>
+      <p class="muted login-intro">Inicia sesión para gestionar NekoPop.</p>
+      {% include 'messages.html' %}
+      <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" autocomplete="username" placeholder="Escribe tu usuario" maxlength="50" required autofocus>
+        <label for="password">Contraseña</label>
+        <div class="password-box"><input id="password" name="password" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" maxlength="128" required><button type="button" data-password-toggle="password" aria-label="Mostrar contraseña">Ver</button></div>
+        <button class="btn primary login-submit" type="submit">Iniciar sesión <span>→</span></button>
+      </form>
+      <div class="secure-note"><span>◷</span><div><strong>Acceso protegido</strong><br>Por seguridad, la sesión se cierra tras {{ timeout }} segundos sin navegación.</div></div>
+      <p class="login-footer">© NekoPop · Sistema de administración académico</p>
+    </div>
+  </main>
+</div>
+{% endblock %}

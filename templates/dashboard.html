@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<div class="welcome">
+  <div class="welcome-copy"><p class="eyebrow hero-eyebrow">✦ &nbsp; ¡BIENVENIDO!</p><h1>Hola, {{ user.nombre.split()[0] }} <span>✧</span></h1><p>¡Tu universo otaku está bajo control! Consulta el estado de tu tienda y actualiza tu inventario.</p><a class="btn white" href="{{ url_for('editor',key='productos') }}">+ Nuevo producto <span>→</span></a></div>
+  <div class="hero-visual" aria-hidden="true"><div class="hero-ring"></div><span class="hero-spark">✦</span><span class="hero-spark2">✧</span><div class="cat small"><div class="ear left"></div><div class="ear right"></div><div class="cat-face"><div class="face-eyes"><span></span><span></span></div><div class="cat-mouth">ω</div><span class="blush blush-left"></span><span class="blush blush-right"></span><span class="cat-star">✦</span></div><div class="cat-tag">NEKO!</div></div><span class="hero-jp">ネコ</span></div>
+</div>
+<div class="section-heading"><div><h2>Vista general</h2><p>Registros activos en tus catálogos</p></div></div>
+<div class="stat-grid">
+  {% for k,n in counts.items() %}
+  {% set c=catalogs[k] %}
+  <a class="stat-card" href="{{ url_for('listing',key=k) }}"><div class="stat-top"><span class="stat-icon {{ c.color }}">{{ glyph(c.icon) }}</span><span class="stat-link">↗</span></div><div class="stat-number">{{ n }}</div><div class="stat-label">{{ c.title }}</div></a>
+  {% endfor %}
+</div>
+<div class="insight-band">
+  <div><span class="insight-light pink">▣</span><div><small>Unidades en inventario</small><strong>{{ stats.units }}</strong></div></div>
+  <div><span class="insight-light violet">$</span><div><small>Valor del inventario (MXN)</small><strong>${{ "{:,.2f}".format(stats.value) }}</strong></div></div>
+  <div><span class="insight-light orange">!</span><div><small>Productos con stock ≤ 5</small><strong>{{ stats.low }}</strong></div></div>
+</div>
+<div class="dashboard-grid">
+  <section class="panel latest-panel">
+    <div class="panel-heading"><div><h2>Productos recientes</h2><p>Últimos registros de tu inventario activo.</p></div><a class="text-link" href="{{ url_for('listing',key='productos') }}">Ver todos →</a></div>
+    <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th></tr></thead><tbody>
+    {% for row in latest %}
+    <tr><td><div class="product-cell"><span class="item-icon {{ ['pink','violet','mint','blue','orange'][loop.index0%5] }}">✦</span><div><a class="product-name" href="{{ url_for('editor',key='productos',item_id=row.id) }}">{{ row.nombre }}</a><small>{{ row.sku }} · {{ row.categoria }}</small></div></div></td><td class="num">${{ "{:,.2f}".format(row.precio) }}</td><td><span class="badge {{ 'low' if row.stock<=5 else 'active' }}">{{ row.stock }}</span></td></tr>
+    {% else %}<tr><td colspan="3" class="empty">Aún no hay productos activos.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="panel categories-panel">
+    <div class="panel-heading"><div><h2>Por categoría</h2><p>Productos activos</p></div></div>
+    <div class="chart-list">
+      {% set maximum=(groups|map(attribute='n')|max if groups else 0) or 1 %}
+      {% for c in groups %}<div class="chart-item"><div><strong>{{ c.nombre }}</strong><span>{{ c.n }}</span></div><meter min="0" max="{{ maximum }}" value="{{ c.n }}" class="meter color-{{ loop.index0%5 }}">{{ c.n }}</meter></div>
+      {% else %}<p class="muted">Crea una categoría para comenzar.</p>{% endfor %}
+    </div>
+    <a class="text-link" href="{{ url_for('listing',key='categorias') }}">Gestionar categorías →</a>
+  </section>
+</div>
+{% endblock %}
